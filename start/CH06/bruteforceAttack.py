@@ -1,39 +1,25 @@
 import random
-import string
 import hashlib
 import urllib.request
 
-# password generator
+# my password generator
 
-length = 16
-chars = string.ascii_letters + string.digits + "!@#$%&*?"
+chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890!@#$%&*?"
 
-done = False
-
-while done == False:
+while True:
     password = ""
-    for i in range(length):
+    for i in range(16):
         password = password + random.choice(chars)
 
-    # check if the password got leaked using haveibeenpwned
-    # you have to hash it with sha1 first
+    # check haveibeenpwned to see if the password was leaked
     hashed = hashlib.sha1(password.encode()).hexdigest().upper()
-    first = hashed[0:5]
-    last = hashed[5:]
 
-    url = "https://api.pwnedpasswords.com/range/" + first
-    req = urllib.request.Request(url, headers={"User-Agent": "my-password-thing"})
+    url = "https://api.pwnedpasswords.com/range/" + hashed[0:5]
+    req = urllib.request.Request(url, headers={"User-Agent": "password-generator"})
     result = urllib.request.urlopen(req).read().decode()
 
-    found = False
-    for line in result.splitlines():
-        parts = line.split(":")
-        if parts[0] == last:
-            found = True
-
-    if found == True:
-        print("that password got leaked before, making a new one")
+    if hashed[5:] in result:
+        print("password was leaked, trying again")
     else:
         print("your password is: " + password)
-        print("its not in haveibeenpwned so its good")
-        done = True
+        break
