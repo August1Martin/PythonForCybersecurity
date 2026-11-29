@@ -1,11 +1,39 @@
-#!/usr/bin/env python3
-# Example brute-force attacker
-#By Ed Goad
-# date: 2/5/2021
+import random
+import string
+import hashlib
+import urllib.request
 
-# NOTE: this example is limited to numbers. There are no letters or symbols in this example
-# Suggested to start by debugging to show how brute force walks through all available options 
+# password generator
 
+length = 16
+chars = string.ascii_letters + string.digits + "!@#$%&*?"
 
-hashed_password = "$6$G.DTW7g9s5U7KYf5$QFcHx0/J88HV/Q0ab653gfYQ1KyNGx5HRhDQYyai2ZUy7Aw4tyfJ6/kI6kllfXl0DyS.LuaUJvqnlIn2fVM5F0"
-algorithm_salt = "$6$G.DTW7g9s5U7KYf5$"
+done = False
+
+while done == False:
+    password = ""
+    for i in range(length):
+        password = password + random.choice(chars)
+
+    # check if the password got leaked using haveibeenpwned
+    # you have to hash it with sha1 first
+    hashed = hashlib.sha1(password.encode()).hexdigest().upper()
+    first = hashed[0:5]
+    last = hashed[5:]
+
+    url = "https://api.pwnedpasswords.com/range/" + first
+    req = urllib.request.Request(url, headers={"User-Agent": "my-password-thing"})
+    result = urllib.request.urlopen(req).read().decode()
+
+    found = False
+    for line in result.splitlines():
+        parts = line.split(":")
+        if parts[0] == last:
+            found = True
+
+    if found == True:
+        print("that password got leaked before, making a new one")
+    else:
+        print("your password is: " + password)
+        print("its not in haveibeenpwned so its good")
+        done = True
