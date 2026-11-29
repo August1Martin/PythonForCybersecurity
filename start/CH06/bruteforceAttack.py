@@ -1,3 +1,4 @@
+# Made by August martin 11/29/2026
 import random
 import hashlib
 import urllib.request
