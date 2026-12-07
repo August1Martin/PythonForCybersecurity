@@ -1,4 +1,4 @@
-From August Martin 12/6/2026
+#From August Martin 12/6/2026
 from tkinter import simpledialog, messagebox
 
 name = simpledialog.askstring("Hello", "What is your name?")
